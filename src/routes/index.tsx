@@ -44,8 +44,9 @@ function InitialState({
       <div className="flex flex-col items-center space-y-2 max-w-md">
         <TitleText>De tu pantalla a la suya, sin escalas</TitleText>
         <SubtitleText>
-          Los archivos van directo a la otra persona. No se guardan en ningún
-          servidor.
+          Los archivos van directo a la otra persona.
+          <br />
+          No se guardan en ningún servidor.
         </SubtitleText>
       </div>
       <DropZone onDrop={onDrop} />

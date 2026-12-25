@@ -13,7 +13,7 @@ La lógica de transferencia (`src/protocol`, `src/channel.ts`, `src/routes/api.*
 
 ## Actualizar
 
-Cada lunes `.github/workflows/raysend-actualizar.yml` revisa si FilePizza tiene cambios. Si los hay, prueba fusionarlos, corre las pruebas y abre un pull request con el resultado. Al aceptarlo (con _merge commit_, no _squash_), Dokploy despliega la versión nueva.
+Cada lunes `.github/workflows/raysend-actualizar.yml` revisa si FilePizza tiene cambios. Si los hay, prueba fusionarlos, corre las pruebas y abre un pull request con el resultado. Al aceptarlo (con _merge commit_, no _squash_), hay que tocar **Deploy** en Dokploy (proyecto raysend): por ahora el despliegue no arranca solo con cada push.
 
 ## Despliegue
 

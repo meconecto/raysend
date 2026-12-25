@@ -85,6 +85,6 @@ jobs:
           if [ -n "$pr" ]; then
             gh pr comment "$pr" --body-file "$RUNNER_TEMP/texto.md"
           else
-            gh pr create --base "$BASE" --head kern:main \
+            gh pr create --no-maintainer-edit --base "$BASE" --head kern:main \
               --title "Actualizar FilePizza" --body-file "$RUNNER_TEMP/texto.md"
           fi

@@ -67,10 +67,10 @@ export default function ReportTermsViolationButton({
       <div className="flex justify-center">
         <button
           onClick={() => setShowModal(true)}
-          className="text-sm text-red-600 dark:text-red-400 hover:underline transition-colors duration-200"
-          aria-label="Report terms violation"
+          className="text-sm text-stone-500 hover:text-stone-100 underline cursor-pointer transition-colors duration-200"
+          aria-label="Denunciar este envío"
         >
-          Report suspicious pizza delivery
+          Denunciar este envío
         </button>
       </div>
 
@@ -90,38 +90,36 @@ export default function ReportTermsViolationButton({
               id="modal-title"
               className="text-xl font-bold mb-4 text-stone-900 dark:text-stone-50"
             >
-              Found a suspicious delivery?
+              ¿Ves algo sospechoso?
             </h2>
 
             <div className="space-y-4 text-stone-700 dark:text-stone-300">
-              <p>
-                Before reporting this delivery, please note our FilePizza terms:
-              </p>
+              <p>Antes de denunciarlo, estas son las condiciones de uso:</p>
 
               <ul className="list-none space-y-3">
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">✅</span>
                   <span className="text-sm">
-                    Only upload files you have the right to share
+                    Compartí solo archivos que tengas derecho a compartir
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">🔒</span>
                   <span className="text-sm">
-                    Share download links only with known recipients
+                    Pasale el enlace solo a gente que conozcas
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">⚠️</span>
                   <span className="text-sm">
-                    No illegal or harmful content allowed
+                    No se permite contenido ilegal o dañino
                   </span>
                 </li>
               </ul>
 
               <p>
-                If you've spotted a violation of these terms, click Report to
-                halt its delivery.
+                Si este envío no las cumple, tocá Denunciar y se corta para
+                todos.
               </p>
             </div>
 
@@ -130,10 +128,10 @@ export default function ReportTermsViolationButton({
               <button
                 disabled={isReporting}
                 onClick={handleReport}
-                className={`px-4 py-2 bg-linear-to-b from-red-500 to-red-600 text-white rounded-md border border-red-600 shadow-sm text-shadow disabled:opacity-50 disabled:cursor-not-allowed enabled:hover:from-red-500 enabled:hover:to-red-700 enabled:hover:shadow-md transition-all duration-200`}
-                aria-label="Confirm report"
+                className={`px-5 py-2.5 bg-red-600 enabled:hover:bg-red-700 text-white font-bold rounded-[10px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200`}
+                aria-label="Confirmar denuncia"
               >
-                {isReporting ? 'Reporting...' : 'Report'}
+                {isReporting ? 'Denunciando...' : 'Denunciar'}
               </button>
             </div>
           </div>

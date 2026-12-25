@@ -83,7 +83,7 @@ test.describe('command line client with a browser', () => {
       await download.saveAs(saved)
       expect(readFileSync(saved, 'utf8')).toBe(content)
 
-      await expect(page.getByText(/You downloaded/i)).toBeVisible()
+      await expect(page.getByText(/Descargaste/i)).toBeVisible()
       expect(await sender.exited).toBe(0)
       expect(sender.stdout()).toContain('finished downloading everything')
     } finally {
@@ -133,7 +133,7 @@ test.describe('command line client with a browser', () => {
         expect(receiver.stdout()).toContain('Done.')
         expect(readFileSync(join(output, 'browser.txt'), 'utf8')).toBe(content)
         await expect(
-          uploaderPage.getByText('DONE', { exact: true }),
+          uploaderPage.getByText('Completado', { exact: true }),
         ).toBeVisible()
       } finally {
         receiver.kill()

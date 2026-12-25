@@ -70,7 +70,9 @@ describe('useUploaderChannel', () => {
       },
     )
     await waitFor(() =>
-      expect(result.current.error?.message).toBe('Network response was not ok'),
+      expect(result.current.error?.message).toBe(
+        'No se pudo crear el enlace. Recargá la página para probar de nuevo.',
+      ),
     )
     expect(result.current.shortURL).toBeUndefined()
   })

@@ -41,7 +41,7 @@ it('refuses to start when the browser has no RTCPeerConnection', async () => {
   vi.stubGlobal('fetch', fetchMock)
   const { result } = renderHook(() => useContext(WebRTCPeerServiceContext))
   await expect(result.current.get()).rejects.toThrow(
-    /WebRTC is disabled or not supported/,
+    /tiene WebRTC desactivado o no lo soporta/,
   )
   expect(fetchMock).not.toHaveBeenCalled()
 })

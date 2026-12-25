@@ -8,7 +8,7 @@ describe('CancelButton', () => {
   it('calls onClick when clicked', () => {
     const onClick = vi.fn()
     const { getByText } = render(<CancelButton onClick={onClick} />)
-    fireEvent.click(getByText('Cancel'))
+    fireEvent.click(getByText('Cancelar'))
     expect(onClick).toHaveBeenCalled()
   })
 })

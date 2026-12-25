@@ -11,7 +11,7 @@ import {
 // The same scenarios run in Chromium, Firefox and WebKit (see the projects in
 // playwright.config.ts).
 
-const WEBRTC_UNAVAILABLE = /WebRTC is disabled or not supported/
+const WEBRTC_UNAVAILABLE = /tiene WebRTC desactivado o no lo soporta/
 // Peers notice a closed page through the browser and the signalling server,
 // which can take a few seconds.
 const DISCONNECT_TIMEOUT = 30_000
@@ -23,8 +23,8 @@ test.describe('WebRTC unavailable', () => {
     await page.locator('#start-button').click()
 
     await expect(page.getByRole('alert')).toHaveText(WEBRTC_UNAVAILABLE)
-    await expect(page.getByText('Initializing WebRTC peer...')).toHaveCount(0)
-    await expect(page.locator('#copyable-input-long-url')).toHaveCount(0)
+    await expect(page.getByText('Preparando la conexión...')).toHaveCount(0)
+    await expect(page.locator('#copyable-input-short-url')).toHaveCount(0)
   })
 
   test('a downloader is told to enable WebRTC', async ({ browser }) => {
@@ -55,19 +55,17 @@ test('an unreachable signalling server is reported instead of hanging', async ({
   await page.locator('#start-button').click()
 
   await expect(page.getByRole('alert')).toContainText(
-    'Could not connect to the signalling server',
+    'No se pudo conectar con el servidor de enlace',
   )
-  await expect(page.getByText('Initializing WebRTC peer...')).toHaveCount(0)
+  await expect(page.getByText('Preparando la conexión...')).toHaveCount(0)
 })
 
 test('an unknown share link shows the missing-slice page', async ({ page }) => {
   const response = await page.goto('/download/no/such/slice')
 
   expect(response?.status()).toBe(404)
-  await expect(
-    page.getByText(/this slice of FilePizza got eaten/),
-  ).toBeVisible()
-  await page.getByRole('link', { name: /serve up a fresh slice/i }).click()
+  await expect(page.getByText(/ya no está disponible/)).toBeVisible()
+  await page.getByRole('link', { name: /enviar otro archivo/i }).click()
   await expect(page).toHaveURL('/')
 })
 
@@ -81,7 +79,7 @@ test('a link whose uploader has left says so', async ({ browser }) => {
 
     await downloaderPage.goto(shareUrl)
     await expect(downloaderPage.getByRole('alert')).toContainText(
-      'Could not connect to the uploader',
+      'No se pudo conectar con quien envía',
       { timeout: DISCONNECT_TIMEOUT },
     )
     await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
@@ -102,25 +100,25 @@ test('a wrong password is rejected and the right one unlocks the download', asyn
 
     await downloaderPage.goto(shareUrl)
     await expect(
-      downloaderPage.getByText('This download requires a password.'),
+      downloaderPage.getByText('Esta descarga tiene contraseña'),
     ).toBeVisible()
 
     await downloaderPage.locator('input[type="password"]').fill('anchovies')
-    await downloaderPage.getByRole('button', { name: /unlock/i }).click()
+    await downloaderPage.getByRole('button', { name: /desbloquear/i }).click()
     await expect(downloaderPage.getByRole('alert')).toHaveText(
-      'Invalid password',
+      'Contraseña incorrecta',
     )
     await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
 
     await downloaderPage.locator('input[type="password"]').fill('pepperoni')
-    await downloaderPage.getByRole('button', { name: /unlock/i }).click()
+    await downloaderPage.getByRole('button', { name: /desbloquear/i }).click()
     await expect(downloaderPage.locator('#download-button')).toBeVisible()
   } finally {
     await cleanup()
   }
 })
 
-const UPLOADER_LEFT = /uploader stopped sharing or lost their connection/
+const UPLOADER_LEFT = /envía dejó de compartir o perdió la conexión/
 
 test.describe('disconnects in the middle of a transfer', () => {
   // One chunk is 256 KiB, so the data channel goes quiet partway through the
@@ -144,7 +142,7 @@ test.describe('disconnects in the middle of a transfer', () => {
     await downloaderPage.locator('#download-button').click()
     await firstChunk
     await expect(
-      uploaderPage.getByText('UPLOADING', { exact: true }),
+      uploaderPage.getByText('Enviando', { exact: true }),
     ).toBeVisible()
     return pages
   }
@@ -155,17 +153,19 @@ test.describe('disconnects in the middle of a transfer', () => {
     const { uploaderPage, downloaderPage, cleanup } =
       await startStalledDownload(browser)
     try {
-      await uploaderPage.getByRole('button', { name: /stop upload/i }).click()
+      await uploaderPage
+        .getByRole('button', { name: /dejar de compartir/i })
+        .click()
 
       await expect(downloaderPage.getByRole('alert')).toHaveText(
         UPLOADER_LEFT,
         { timeout: DISCONNECT_TIMEOUT },
       )
-      await expect(downloaderPage.getByText(/You downloaded/i)).toHaveCount(0)
+      await expect(downloaderPage.getByText(/Descargaste/i)).toHaveCount(0)
       // No dead Download button is left behind.
       await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
       await expect(
-        downloaderPage.getByRole('link', { name: /serve up a fresh slice/i }),
+        downloaderPage.getByRole('link', { name: /enviar otro archivo/i }),
       ).toBeVisible()
     } finally {
       await cleanup()
@@ -179,20 +179,20 @@ test.describe('disconnects in the middle of a transfer', () => {
       await startStalledDownload(browser)
     try {
       await downloaderPage
-        .getByRole('button', { name: /stop download/i })
+        .getByRole('button', { name: /cancelar descarga/i })
         .click()
 
       await expect(
-        downloaderPage.getByText('You stopped this download.'),
+        downloaderPage.getByText('Cancelaste la descarga'),
       ).toBeVisible()
       await expect(downloaderPage.getByRole('alert')).toHaveCount(0)
       await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
       await expect(
-        uploaderPage.getByText('CLOSED', { exact: true }),
+        uploaderPage.getByText('Desconectado', { exact: true }),
       ).toBeVisible({ timeout: DISCONNECT_TIMEOUT })
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
-        0,
-      )
+      await expect(
+        uploaderPage.getByText('Completado', { exact: true }),
+      ).toHaveCount(0)
     } finally {
       await cleanup()
     }
@@ -239,13 +239,13 @@ test.describe('a peer that vanishes without saying goodbye', () => {
       await downloaderPage.goto(shareUrl)
       await expect(downloaderPage.locator('#download-button')).toBeVisible()
       await expect(
-        uploaderPage.getByText('READY', { exact: true }),
+        uploaderPage.getByText('Listo para descargar', { exact: true }),
       ).toBeVisible()
 
       await downloaderPage.close()
 
       await expect(
-        uploaderPage.getByText('CLOSED', { exact: true }),
+        uploaderPage.getByText('Desconectado', { exact: true }),
       ).toBeVisible({ timeout: ICE_TIMEOUT })
     } finally {
       await cleanup()

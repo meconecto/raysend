@@ -8,7 +8,7 @@ describe('UnlockButton', () => {
   it('calls onClick', () => {
     const fn = vi.fn()
     const { getByText } = render(<UnlockButton onClick={fn} />)
-    fireEvent.click(getByText('Unlock'))
+    fireEvent.click(getByText('Desbloquear'))
     expect(fn).toHaveBeenCalled()
   })
 })

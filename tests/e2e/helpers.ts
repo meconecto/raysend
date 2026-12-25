@@ -32,7 +32,7 @@ export async function uploadFile(
   // Navigate to home page
   await page.goto('http://localhost:3000/')
   await expect(
-    page.getByText('Peer-to-peer file transfers in your browser.'),
+    page.getByText('De tu pantalla a la suya, sin escalas'),
   ).toBeVisible()
 
   // Wait for drop zone button to be ready
@@ -61,9 +61,7 @@ export async function uploadFile(
   )
 
   // Wait for file to be processed and confirm upload page to appear
-  await expect(page.getByText(/You are about to start uploading/i)).toBeVisible(
-    { timeout: 10000 },
-  )
+  await expect(page.getByText(/Vas a enviar/i)).toBeVisible({ timeout: 10000 })
 }
 
 export async function addFile(page: Page, testFile: TestFile): Promise<void> {
@@ -95,12 +93,12 @@ export async function startUpload(page: Page): Promise<string> {
   await page.locator('#start-button').click()
 
   // Wait for uploading state and get the share URL
-  await expect(page.getByText(/You are uploading/i)).toBeVisible({
+  await expect(page.getByText(/pasale este enlace/i)).toBeVisible({
     timeout: 10000,
   })
 
   // Get the share URL from the copyable input (Long URL)
-  const shareUrlInput = page.locator('#copyable-input-long-url')
+  const shareUrlInput = page.locator('#copyable-input-short-url')
   await expect(shareUrlInput).toBeVisible({ timeout: 5000 })
   const shareUrl = await shareUrlInput.inputValue()
 
@@ -154,7 +152,7 @@ export async function verifyTransferCompletion(
   downloaderPage: Page,
 ): Promise<void> {
   // Verify download completion on downloader side
-  await expect(downloaderPage.getByText(/You downloaded/i)).toBeVisible({
+  await expect(downloaderPage.getByText(/Descargaste/i)).toBeVisible({
     timeout: 10000,
   })
 }
@@ -374,7 +372,5 @@ export async function selectFile(
     mimeType: 'application/octet-stream',
     buffer: Buffer.from(content),
   })
-  await expect(page.getByText(/You are about to start uploading/i)).toBeVisible(
-    { timeout: 10000 },
-  )
+  await expect(page.getByText(/Vas a enviar/i)).toBeVisible({ timeout: 10000 })
 }

@@ -53,7 +53,7 @@ test('the download page and the API share one allowance, so a link cannot be gue
   const page = await request.get(`${LIMITED}/download/d`, as(client))
   expect(page.status()).toBe(429)
   expect(Number(page.headers()['retry-after'])).toBeGreaterThan(0)
-  expect(await page.text()).toContain('The oven needs a minute')
+  expect(await page.text()).toContain('Esperá un minuto')
   expect(
     (await request.get(`${LIMITED}/api/channel/e`, as(client))).status(),
   ).toBe(429)

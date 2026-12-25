@@ -5,7 +5,9 @@ import { createBrowserContexts, selectFile, startUpload } from './helpers'
 test.describe('the upload page', () => {
   test('explains the terms before uploading', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'View upload terms' }).click()
+    await page
+      .getByRole('button', { name: 'Ver las condiciones de uso' })
+      .click()
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -13,7 +15,7 @@ test.describe('the upload page', () => {
     // Either the dialog closes on Escape or through its own close button.
     if (await dialog.isVisible()) {
       await dialog
-        .getByRole('button', { name: /close|ok|got it|agree/i })
+        .getByRole('button', { name: /entendido/i })
         .first()
         .click()
     }
@@ -22,21 +24,24 @@ test.describe('the upload page', () => {
 
   test('lets you remove files, add more, and cancel', async ({ page }) => {
     await selectFile(page, 'one.txt', 'one')
-    await expect(page.getByText(/start uploading 1 file/)).toBeVisible()
+    await expect(page.getByText(/enviar 1 archivo/)).toBeVisible()
 
     await page.locator('#add-files-input').setInputFiles({
       name: 'two.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from('two'),
     })
-    await expect(page.getByText(/start uploading 2 files/)).toBeVisible()
+    await expect(page.getByText(/enviar 2 archivos/)).toBeVisible()
     await expect(page.getByText('two.txt')).toBeVisible()
 
-    await page.getByRole('button', { name: '✕' }).nth(1).click()
+    await page
+      .getByRole('button', { name: /quitar/i })
+      .nth(1)
+      .click()
     await expect(page.getByText('two.txt')).toHaveCount(0)
-    await expect(page.getByText(/start uploading 1 file/)).toBeVisible()
+    await expect(page.getByText(/enviar 1 archivo/)).toBeVisible()
 
-    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Cancelar' }).click()
     await expect(page.locator('#drop-zone-button')).toBeVisible()
     await expect(page.getByText('one.txt')).toHaveCount(0)
   })
@@ -45,12 +50,12 @@ test.describe('the upload page', () => {
     await selectFile(page, 'pizza.txt', 'dough')
     await startUpload(page)
 
-    await expect(page.getByText(/You are uploading 1 file/)).toBeVisible()
+    await expect(page.getByText(/pasale este enlace/)).toBeVisible()
     await expect(
-      page.getByText('Leave this tab open. FilePizza does not store files.'),
+      page.getByText('Cuando lo abra, va a poder empezar la descarga.'),
     ).toBeVisible()
     await expect(page.getByText('pizza.txt')).toBeVisible()
-    await expect(page.getByText('0 Downloading, 0 Total')).toBeVisible()
+    await expect(page.getByText('0 descargando, 0 en total')).toBeVisible()
   })
 
   test('can stop sharing and start again with a new link', async ({
@@ -62,10 +67,12 @@ test.describe('the upload page', () => {
       await selectFile(uploaderPage, 'again.txt', 'second time lucky')
       const firstUrl = await startUpload(uploaderPage)
 
-      await uploaderPage.getByRole('button', { name: /stop upload/i }).click()
+      await uploaderPage
+        .getByRole('button', { name: /dejar de compartir/i })
+        .click()
       // Back at the confirmation page with the file still selected.
       await expect(
-        uploaderPage.getByText(/You are about to start uploading 1 file/),
+        uploaderPage.getByText(/Vas a enviar 1 archivo/),
       ).toBeVisible()
       await expect(uploaderPage.getByText('again.txt')).toBeVisible()
 
@@ -101,7 +108,7 @@ test.describe('the download page', () => {
 
       await downloaderPage.goto(shareUrl)
       await expect(
-        downloaderPage.getByText(/start downloading 2 files/),
+        downloaderPage.getByText(/Te enviaron 2 archivos/),
       ).toBeVisible({ timeout: 15000 })
       await expect(downloaderPage.getByText('a.txt')).toBeVisible()
       await expect(downloaderPage.getByText('b.txt')).toBeVisible()
@@ -116,7 +123,7 @@ test.describe('the download page', () => {
       expect(zip.includes(Buffer.from('aaa'))).toBe(true)
       expect(zip.includes(Buffer.from('bbb'))).toBe(true)
       await expect(
-        downloaderPage.getByText(/You downloaded 2 files/),
+        downloaderPage.getByText(/Descargaste 2 archivos/),
       ).toBeVisible()
     } finally {
       await cleanup()
@@ -139,16 +146,16 @@ test.describe('the download page', () => {
       })
 
       await downloaderPage
-        .getByRole('button', { name: 'Report terms violation' })
+        .getByRole('button', { name: 'Denunciar este envío' })
         .click()
       await downloaderPage
-        .getByRole('button', { name: 'Confirm report' })
+        .getByRole('button', { name: 'Confirmar denuncia' })
         .click()
 
       for (const page of [downloaderPage, uploaderPage, other]) {
         await expect(page).toHaveURL(/\/reported$/, { timeout: 15000 })
         await expect(
-          page.getByText('This delivery has been halted.'),
+          page.getByText('Este envío fue denunciado y se cortó'),
         ).toBeVisible()
       }
 
@@ -164,33 +171,16 @@ test.describe('the download page', () => {
 
 test('the reported page links back home', async ({ page }) => {
   await page.goto('/reported')
-  await expect(page.getByText('This delivery has been halted.')).toBeVisible()
-  await page.getByRole('link', { name: /serve up a fresh slice/i }).click()
+  await expect(
+    page.getByText('Este envío fue denunciado y se cortó'),
+  ).toBeVisible()
+  await page.getByRole('link', { name: /enviar otro archivo/i }).click()
   await expect(page).toHaveURL('/')
 })
 
-test.describe('appearance', () => {
-  test('the theme toggle switches and remembers dark mode', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto('/')
-    await expect(page.locator('html')).not.toHaveClass(/dark/)
-
-    await page.getByRole('button', { name: 'Toggle mode' }).click()
-    await expect(page.locator('html')).toHaveClass(/dark/)
-
-    // The choice survives a reload, without waiting for hydration.
-    await page.reload()
-    await expect(page.locator('html')).toHaveClass(/dark/)
-
-    await page.getByRole('button', { name: 'Toggle mode' }).click()
-    await expect(page.locator('html')).not.toHaveClass(/dark/)
-  })
-
-  test('follows the system theme until a choice is made', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await page.goto('/')
-    await expect(page.locator('html')).toHaveClass(/dark/)
-  })
+test('is always dark, whatever the system prefers', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(234, 244, 249)')
+  await expect(page.locator('html')).toHaveClass(/dark/)
 })

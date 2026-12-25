@@ -70,11 +70,13 @@ describe('the error page', () => {
     )
 
   it('explains a rate limit, and keeps every other error to itself', () => {
-    expect(render(new Error(RATE_LIMITED_MESSAGE))).toContain('needs a minute')
+    expect(render(new Error(RATE_LIMITED_MESSAGE))).toContain(
+      'Esperá un minuto',
+    )
     const other = render(new Error('database password is hunter2'))
-    expect(other).toContain('Something went wrong')
+    expect(other).toContain('Algo salió mal')
     expect(other).not.toContain('hunter2')
-    expect(render('not even an error')).toContain('Something went wrong')
+    expect(render('not even an error')).toContain('Algo salió mal')
   })
 
   it('is what the router shows when a page fails', () => {

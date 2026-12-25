@@ -1,6 +1,5 @@
 import { JSX } from 'react'
 import type { ErrorComponentProps } from '@tanstack/react-router'
-import Spinner from './Spinner'
 import Wordmark from './Wordmark'
 import ReturnHome from './ReturnHome'
 import TitleText from './TitleText'
@@ -15,13 +14,12 @@ export const RATE_LIMITED_MESSAGE =
 // other errors stay out of sight.
 export default function ErrorPage({ error }: ErrorComponentProps): JSX.Element {
   return (
-    <div className="flex flex-col items-center space-y-5 py-10 max-w-2xl mx-auto">
-      <Spinner direction="down" />
+    <div className="flex flex-col items-center space-y-5 py-6 px-4 max-w-xl mx-auto">
       <Wordmark />
       <TitleText>
         {error instanceof Error && error.message === RATE_LIMITED_MESSAGE
-          ? '429: The oven needs a minute. Please try again shortly.'
-          : 'Something went wrong with this slice of FilePizza.'}
+          ? 'Hiciste muchos intentos seguidos. Esperá un minuto y probá de nuevo.'
+          : 'Algo salió mal. Recargá la página para probar de nuevo.'}
       </TitleText>
       <ReturnHome />
     </div>

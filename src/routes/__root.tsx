@@ -7,12 +7,11 @@ import {
 } from '@tanstack/react-router'
 import Footer from '../components/Footer'
 import stylesHref from '../styles.css?url'
-import { ThemeProvider, themeScript } from '../components/ThemeProvider'
-import { ModeToggle } from '../components/ModeToggle'
 import FilePizzaQueryClientProvider from '../components/QueryClientProvider'
 
-const title = 'FilePizza • Your files, delivered.'
-const description = 'Peer-to-peer file transfers in your web browser.'
+const title = 'RaySend: enviá archivos directo'
+const description =
+  'De tu pantalla a la suya, sin escalas. Los archivos no se guardan en ningún servidor.'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -20,20 +19,24 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       {
         name: 'viewport',
-        content:
-          'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
+        content: 'width=device-width, initial-scale=1',
       },
       { title },
       { name: 'description', content: description },
-      { property: 'og:url', content: 'https://file.pizza' },
+      { name: 'theme-color', content: '#001925' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { property: 'og:url', content: 'https://raysend.meconecto.net' },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
-      { property: 'og:image', content: 'https://file.pizza/images/fb.png' },
+      {
+        property: 'og:image',
+        content: 'https://raysend.meconecto.net/images/og.png',
+      },
     ],
-    scripts: [{ children: themeScript }],
     links: [
       { rel: 'stylesheet', href: stylesHref },
-      { rel: 'icon', href: '/favicon.ico' },
+      { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/images/icon-180.png' },
     ],
   }),
   component: RootComponent,
@@ -45,18 +48,15 @@ export function RootDocument({
   children: React.ReactNode
 }): React.ReactElement {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es-AR" className="dark">
       <head>
         <HeadContent />
       </head>
       <body>
-        <ThemeProvider>
-          <FilePizzaQueryClientProvider>
-            <main>{children}</main>
-            <Footer />
-            <ModeToggle />
-          </FilePizzaQueryClientProvider>
-        </ThemeProvider>
+        <FilePizzaQueryClientProvider>
+          <main>{children}</main>
+          <Footer />
+        </FilePizzaQueryClientProvider>
         <Scripts />
       </body>
     </html>

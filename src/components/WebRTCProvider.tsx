@@ -52,7 +52,7 @@ export const useWebRTCPeer = (): WebRTCPeerValue => {
 }
 
 export const WEBRTC_UNSUPPORTED_MESSAGE =
-  'WebRTC is disabled or not supported in this browser. Enable WebRTC (in Firefox, set media.peerconnection.enabled to true) and reload the page.'
+  'Este navegador tiene WebRTC desactivado o no lo soporta. Activalo (en Firefox, poné media.peerconnection.enabled en true) y recargá la página.'
 
 // PeerJS reports a missing WebRTC implementation as a 'browser-incompatible'
 // error. Errors it wraps (e.g. an unreachable signalling server) arrive with an
@@ -60,7 +60,7 @@ export const WEBRTC_UNSUPPORTED_MESSAGE =
 function describePeerError(error: Error & { type?: string }): string {
   if (error.type === 'browser-incompatible') return WEBRTC_UNSUPPORTED_MESSAGE
   if (error.message) return error.message
-  return `Could not connect to the signalling server (${error.type ?? 'unknown error'}). Check your network connection and reload the page.`
+  return `No se pudo conectar con el servidor de enlace (${error.type ?? 'error desconocido'}). Revisá tu conexión y recargá la página.`
 }
 
 export function createPeerService(
@@ -166,7 +166,7 @@ export default function WebRTCPeerProvider({
   }
 
   if (!peerValue) {
-    return <Loading text="Initializing WebRTC peer..." />
+    return <Loading text="Preparando la conexión..." />
   }
 
   return (

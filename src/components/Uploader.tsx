@@ -3,15 +3,16 @@ import { UploadedFile, UploaderConnectionStatus } from '../types'
 import { useWebRTCPeer } from './WebRTCProvider'
 import { QRCode } from 'react-qr-code'
 import Loading from './Loading'
+import Spinner from './Spinner'
 import StopButton from './StopButton'
 import { useUploaderChannel } from '../hooks/useUploaderChannel'
 import { useUploaderConnections } from '../hooks/useUploaderConnections'
 import { CopyableInput } from './CopyableInput'
 import { ConnectionListItem } from './ConnectionListItem'
 import { ErrorMessage } from './ErrorMessage'
-import { setRotating } from '../hooks/useRotatingSpinner'
+import { setTransferProgress } from '../hooks/useTransferProgress'
 
-const QR_CODE_SIZE = 128
+const QR_CODE_SIZE = 104
 
 export default function Uploader({
   files,
@@ -37,39 +38,55 @@ export default function Uploader({
     onStop()
   }, [stop, onStop])
 
-  const activeDownloaders = connections.filter(
+  const active = connections.filter(
     (conn) => conn.status === UploaderConnectionStatus.Uploading,
-  ).length
+  )
+  // Con varias descargas a la vez, el avion muestra el promedio.
+  const progress = active.length
+    ? active.reduce(
+        (sum, conn) =>
+          sum +
+          (conn.completedFiles + conn.currentFileProgress) / conn.totalFiles,
+        0,
+      ) / active.length
+    : null
 
   useEffect(() => {
-    setRotating(activeDownloaders > 0)
-  }, [activeDownloaders])
+    setTransferProgress(progress)
+    return () => setTransferProgress(null)
+  }, [progress])
 
   if (error) {
     return <ErrorMessage message={error.message} />
   }
 
   if (isLoading || !longURL || !shortURL) {
-    return <Loading text="Creating channel..." />
+    return <Loading text="Creando el enlace..." />
   }
 
   return (
     <>
-      <div className="flex w-full items-center">
-        <div className="flex-none mr-4 bg-white p-2">
+      <CopyableInput id="short-url" label="Enlace" value={shortURL} />
+      <div className="flex w-full items-center gap-4">
+        <div className="flex-none bg-white p-2 rounded-lg">
           <QRCode value={shortURL} size={QR_CODE_SIZE} />
         </div>
-        <div className="flex-auto flex flex-col justify-center space-y-2">
-          <CopyableInput label="Long URL" value={longURL} />
-          <CopyableInput label="Short URL" value={shortURL} />
-        </div>
+        <p className="text-base text-stone-400">
+          <strong className="block text-stone-100">
+            No cierres esta pestaña.
+          </strong>
+          El archivo sale de tu dispositivo: si la cerrás, la descarga se corta.
+        </p>
       </div>
       <div className="mt-6 pt-4 border-t border-stone-200 dark:border-stone-700 w-full">
         <div className="flex justify-between items-center mb-2">
-          <h2 className="text-lg font-semibold text-stone-400 dark:text-stone-200">
-            {activeDownloaders} Downloading, {connections.length} Total
+          <h2 className="text-lg font-semibold font-display text-stone-100">
+            {active.length} descargando, {connections.length} en total
           </h2>
           <StopButton onClick={handleStop} />
+        </div>
+        <div className="flex justify-center">
+          <Spinner />
         </div>
         {connections.map((conn, i) => (
           <ConnectionListItem key={i} conn={conn} />

@@ -98,7 +98,7 @@ describe('useDownloader', () => {
       errorMessage: 'Incorrect password',
     })
     expect(result.current.isPasswordRequired).toBe(true)
-    expect(result.current.errorMessage).toBe('Incorrect password')
+    expect(result.current.errorMessage).toBe('Contraseña incorrecta')
     act(() => result.current.submitPassword('test-password'))
     expect(connection.messages.at(-1)).toEqual({
       type: MessageType.UsePassword,
@@ -177,7 +177,7 @@ describe('useDownloader', () => {
       await openDownloader()
     act(() => peer.emit('error', new Error('Could not connect to peer id')))
     expect(result.current.errorMessage).toContain(
-      'Could not connect to the uploader',
+      'No se pudo conectar con quien envía',
     )
     act(() => connection.accept())
     receive({ invalid: true })
@@ -289,7 +289,7 @@ it('rejects a premature final chunk instead of completing a truncated download',
 
   await waitFor(() =>
     expect(result.current.errorMessage).toBe(
-      'The download could not be completed.',
+      'No se pudo completar la descarga.',
     ),
   )
   expect(result.current.isDone).toBe(false)
@@ -324,7 +324,7 @@ it('aborts the ZIP destination when a later file contains an invalid final chunk
   chunk(second.fileName, 0, [67], true)
   await waitFor(() =>
     expect(result.current.errorMessage).toBe(
-      'The download could not be completed.',
+      'No se pudo completar la descarga.',
     ),
   )
   expect(abortReasons).toEqual([

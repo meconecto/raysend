@@ -77,11 +77,11 @@ export default function DropZone({
   return (
     <>
       <div
-        className={`fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center text-2xl text-white transition-opacity duration-300 backdrop-blur-sm z-50 ${
+        className={`fixed inset-0 bg-night/80 font-display font-bold flex justify-center items-center text-2xl text-white transition-opacity duration-300 backdrop-blur-sm z-50 ${
           isDragging ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
-        Drop to select {fileCount} file{fileCount !== 1 ? 's' : ''}
+        Soltá para elegir {fileCount} {fileCount === 1 ? 'archivo' : 'archivos'}
       </div>
       <input
         type="file"
@@ -90,15 +90,16 @@ export default function DropZone({
         onChange={handleFileInputChange}
         multiple
       />
-      <button
-        id="drop-zone-button"
-        className="block cursor-pointer relative py-3 px-6 text-base font-bold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border-2 border-stone-700 dark:border-stone-700 rounded-lg transition-all duration-300 ease-in-out outline-none hover:shadow-md active:shadow-inner focus:shadow-outline"
-        onClick={handleClick}
-      >
-        <span className="text-center text-stone-700 dark:text-stone-200">
-          Drop a file or folder
-        </span>
-      </button>
+      <div className="w-full max-w-md flex flex-col items-center gap-2.5 px-4 py-8 bg-stone-800 border-2 border-dashed border-stone-600 rounded-2xl">
+        <button
+          id="drop-zone-button"
+          className="btn-primary px-6 py-3"
+          onClick={handleClick}
+        >
+          Elegir archivos
+        </button>
+        <span className="text-stone-400">o soltalos acá</span>
+      </div>
     </>
   )
 }

@@ -12,6 +12,8 @@ import SubtitleText from './SubtitleText'
 import ReturnHome from './ReturnHome'
 import { pluralize } from '../utils/pluralize'
 import { ErrorMessage } from './ErrorMessage'
+import { setTransferProgress } from '../hooks/useTransferProgress'
+import { formatBytes } from '../utils/format-bytes'
 
 interface FileInfo {
   fileName: string
@@ -34,46 +36,44 @@ export function ConnectingToUploader({
   }, [showTroubleshootingAfter])
 
   if (!showTroubleshooting) {
-    return <Loading text="Connecting to uploader..." />
+    return <Loading text="Conectando con quien envía..." />
   }
 
   return (
     <>
-      <Loading text="Connecting to uploader..." />
+      <Loading text="Conectando con quien envía..." />
 
       <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-lg p-8 max-w-md w-full">
         <h2 className="text-xl font-bold mb-4 text-stone-900 dark:text-stone-50">
-          Having trouble connecting?
+          ¿No conecta?
         </h2>
 
         <div className="space-y-4 text-stone-700 dark:text-stone-300">
           <p>
-            FilePizza uses direct peer-to-peer connections, but sometimes the
-            connection can get stuck. Here are some possible reasons this can
-            happen:
+            La conexión es directa entre los dos dispositivos y a veces se
+            traba. Puede ser por esto:
           </p>
 
           <ul className="list-none space-y-3">
             <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
               <span className="text-base">🚪</span>
               <span className="text-sm">
-                The uploader may have closed their browser, lost connectivity,
-                or stopped the upload. FilePizza requires the uploader to stay
-                online continuously because files are transferred directly
-                between browsers.
+                Quien envía cerró la pestaña, se quedó sin conexión o dejó de
+                compartir. Tiene que mantenerla abierta hasta que termines.
               </span>
             </li>
             <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
               <span className="text-base">🔒</span>
               <span className="text-sm">
-                Your network might have strict firewalls or NAT settings, such
-                as having UPnP disabled
+                Tu red tiene un firewall muy estricto. Probá con los datos del
+                celular.
               </span>
             </li>
             <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
               <span className="text-base">🌐</span>
               <span className="text-sm">
-                Some corporate or school networks block peer-to-peer connections
+                Estás en la red de una empresa o escuela que bloquea este tipo
+                de conexiones, o usás una VPN.
               </span>
             </li>
           </ul>
@@ -96,7 +96,7 @@ export function DownloadComplete({
   return (
     <>
       <TitleText>
-        You downloaded {pluralize(filesInfo.length, 'file', 'files')}.
+        Descargaste {pluralize(filesInfo.length, 'archivo', 'archivos')}
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <UploadFileList files={filesInfo} />
@@ -120,15 +120,26 @@ export function DownloadInProgress({
   totalSize: number
   onStop: () => void
 }): JSX.Element {
+  const progress = bytesDownloaded / totalSize
+
+  useEffect(() => {
+    // Un archivo vacio da NaN: el avion se queda en la salida.
+    setTransferProgress(progress || 0)
+    return () => setTransferProgress(null)
+  }, [progress])
+
   return (
     <>
       <TitleText>
-        You are downloading {pluralize(filesInfo.length, 'file', 'files')}.
+        Estás descargando {pluralize(filesInfo.length, 'archivo', 'archivos')}
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <UploadFileList files={filesInfo} />
         <div className="w-full">
           <ProgressBar value={bytesDownloaded} max={totalSize} />
+          <p className="text-stone-400">
+            {formatBytes(bytesDownloaded)} de {formatBytes(totalSize)}
+          </p>
         </div>
         <div className="flex justify-center w-full">
           <StopButton onClick={onStop} isDownloading />
@@ -148,8 +159,7 @@ export function ReadyToDownload({
   return (
     <>
       <TitleText>
-        You are about to start downloading{' '}
-        {pluralize(filesInfo.length, 'file', 'files')}.
+        Te enviaron {pluralize(filesInfo.length, 'archivo', 'archivos')}
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <UploadFileList files={filesInfo} />
@@ -177,7 +187,7 @@ export function PasswordEntry({
 
   return (
     <>
-      <TitleText>This download requires a password.</TitleText>
+      <TitleText>Esta descarga tiene contraseña</TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <form
           action="#"
@@ -251,8 +261,8 @@ export default function Downloader({
   if (isStopped) {
     return (
       <>
-        <TitleText>You stopped this download.</TitleText>
-        <SubtitleText>Reload the page to start it again.</SubtitleText>
+        <TitleText>Cancelaste la descarga</TitleText>
+        <SubtitleText>Recargá la página para empezar de nuevo.</SubtitleText>
         <ReturnHome />
       </>
     )
@@ -277,5 +287,7 @@ export default function Downloader({
     return <ConnectingToUploader />
   }
 
-  return <Loading text="Uh oh... Something went wrong." />
+  return (
+    <Loading text="Algo salió mal. Recargá la página para probar de nuevo." />
+  )
 }

@@ -23,9 +23,13 @@ describe('router and root document', () => {
       links: unknown[]
     }
     expect(head.meta).toContainEqual({
-      title: 'FilePizza • Your files, delivered.',
+      title: 'RaySend: enviá archivos directo',
     })
-    expect(head.links).toContainEqual({ rel: 'icon', href: '/favicon.ico' })
+    expect(head.links).toContainEqual({
+      rel: 'icon',
+      href: '/icon.svg',
+      type: 'image/svg+xml',
+    })
   })
 
   it('renders the application shell around the page', () => {
@@ -36,9 +40,8 @@ describe('router and root document', () => {
         </RootDocument>
       </TestRouter>,
     )
-    expect(markup).toContain('<html lang="en"')
+    expect(markup).toContain('<html lang="es-AR" class="dark"')
     expect(markup).toContain('<main><p>Test page</p></main>')
-    expect(markup).toContain('Toggle mode')
   })
 
   it('renders the root route component around its outlet', async () => {

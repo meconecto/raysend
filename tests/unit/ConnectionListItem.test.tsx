@@ -23,19 +23,23 @@ describe('ConnectionListItem', () => {
     expect(
       getByText((c, e) => e?.textContent === 'Chrome v120'),
     ).toBeInTheDocument()
-    expect(getByText('Current file: 50%')).toBeInTheDocument()
-    expect(getByText('UPLOADING')).toBeInTheDocument()
-    expect(getByText('Completed: 1 / 2 files')).toBeInTheDocument()
+    expect(getByText('Archivo actual: 50%')).toBeInTheDocument()
+    expect(getByText('Enviando')).toBeInTheDocument()
+    expect(getByText('Completados: 1 de 2')).toBeInTheDocument()
   })
 })
 
 it.each([
-  [UploaderConnectionStatus.Paused, 'bg-yellow-500'],
-  [UploaderConnectionStatus.Done, 'bg-green-500'],
-  [UploaderConnectionStatus.Closed, 'bg-red-500'],
-  [UploaderConnectionStatus.InvalidPassword, 'bg-red-500'],
-  [UploaderConnectionStatus.Ready, 'bg-stone-500'],
-])('shows the status and color for %s', (status, color) => {
+  [UploaderConnectionStatus.Paused, 'En pausa', 'bg-yellow-400'],
+  [UploaderConnectionStatus.Done, 'Completado', 'bg-green-500'],
+  [UploaderConnectionStatus.Closed, 'Desconectado', 'bg-red-400'],
+  [
+    UploaderConnectionStatus.InvalidPassword,
+    'Contraseña incorrecta',
+    'bg-red-400',
+  ],
+  [UploaderConnectionStatus.Ready, 'Listo para descargar', 'bg-stone-400'],
+])('shows the status and color for %s', (status, text, color) => {
   const { getByText, queryByText } = render(
     <ConnectionListItem
       conn={{
@@ -47,14 +51,14 @@ it.each([
       }}
     />,
   )
-  expect(getByText(status.replace(/_/g, ' '))).toHaveClass(color)
+  expect(getByText(text)).toHaveClass(color)
   expect(getByText('v142')).toBeInTheDocument()
-  expect(queryByText(/Current file/)).toBeNull()
+  expect(queryByText(/Archivo actual/)).toBeNull()
 })
 
 it('falls back to the generic downloader label when the version is missing', () => {
   const { getByText } = render(
     <ConnectionListItem conn={{ ...baseConn, browserVersion: undefined }} />,
   )
-  expect(getByText('Downloader')).toBeInTheDocument()
+  expect(getByText('Receptor')).toBeInTheDocument()
 })

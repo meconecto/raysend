@@ -3,9 +3,11 @@ import useClipboard from '../hooks/useClipboard'
 import InputLabel from './InputLabel'
 
 export function CopyableInput({
+  id,
   label,
   value,
 }: {
+  id: string
   label: string
   value: string
 }): JSX.Element {
@@ -16,16 +18,17 @@ export function CopyableInput({
       <InputLabel>{label}</InputLabel>
       <div className="flex w-full">
         <input
-          id={`copyable-input-${label.toLowerCase().replace(/\s+/g, '-')}`}
-          className="grow px-3 py-2 text-xs border border-r-0 rounded-l text-stone-900 dark:text-stone-100 bg-white dark:bg-stone-800 border-stone-300 dark:border-stone-600"
+          id={`copyable-input-${id}`}
+          aria-label={label}
+          className="grow min-w-0 px-3.5 py-2.5 text-base font-semibold border border-r-0 rounded-l-[10px] text-stone-900 dark:text-stone-100 bg-white dark:bg-stone-800 border-stone-300 dark:border-stone-600"
           value={value}
           readOnly
         />
         <button
-          className="px-4 py-2 text-sm text-stone-700 dark:text-stone-200 bg-stone-100 dark:bg-stone-700 hover:bg-stone-200 dark:hover:bg-stone-600 rounded-r border-t border-r border-b border-stone-300 dark:border-stone-600"
+          className="btn-primary rounded-l-none! px-5 py-2.5"
           onClick={onCopy}
         >
-          {hasCopied ? 'Copied' : 'Copy'}
+          {hasCopied ? 'Copiado' : 'Copiar'}
         </button>
       </div>
     </div>

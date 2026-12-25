@@ -6,7 +6,7 @@ export default function TitleText({
   children: React.ReactNode
 }): JSX.Element {
   return (
-    <p className="text-lg text-center text-stone-800 dark:text-stone-200 max-w-md">
+    <p className="font-display font-bold text-2xl leading-tight text-balance text-center text-stone-800 dark:text-stone-100 max-w-md">
       {children}
     </p>
   )

@@ -11,16 +11,15 @@ import {
   streamDownloadMultipleFiles,
 } from '../utils/download'
 import { getDeviceInfo } from '../utils/device-info'
-import { setRotating } from './useRotatingSpinner'
 export const UPLOADER_LEFT_MESSAGE =
-  'The uploader stopped sharing or lost their connection before the download finished. Ask them to share the link again.'
+  'Quien envía dejó de compartir o perdió la conexión antes de que terminara la descarga. Pedile que te pase el enlace de nuevo.'
 
 const cleanErrorMessage = (errorMessage: string): string =>
   errorMessage.startsWith('Could not connect to peer')
-    ? 'Could not connect to the uploader. Did they close their browser?'
+    ? 'No se pudo conectar con quien envía. Puede que haya cerrado la pestaña.'
     : errorMessage
 
-const getZipFilename = (): string => `filepizza-download-${Date.now()}.zip`
+const getZipFilename = (): string => `raysend-${Date.now()}.zip`
 
 // The protocol itself lives in src/protocol/downloader.ts and is shared with
 // the command line client. This hook gives it the browser's destination (a
@@ -81,7 +80,6 @@ export function useDownloader(
       if (!stoppedByUser.current) {
         setErrorMessage((current) => current ?? UPLOADER_LEFT_MESSAGE)
       }
-      setRotating(false)
       setDataConnection(null)
       setIsConnected(false)
       setIsDownloading(false)
@@ -101,14 +99,14 @@ export function useDownloader(
         onOpen: () => setIsConnected(true),
         onPasswordRequired: (message) => {
           setIsPasswordRequired(true)
-          if (message) setErrorMessage(message)
+          // El texto llega en ingles desde quien envia.
+          if (message) setErrorMessage('Contraseña incorrecta')
         },
         onInfo: (files) => {
           setFilesInfo(files)
           setIsPasswordRequired(false)
           setErrorMessage(null)
         },
-        onChunk: () => setRotating(true),
         onBytes: (count) => setBytesDownloaded((bd) => bd + count),
         onUploaderError: setErrorMessage,
         onReport: () => {
@@ -176,7 +174,7 @@ export function useDownloader(
       })
       .catch((error) => {
         console.error('[Downloader] download error:', error)
-        setErrorMessage('The download could not be completed.')
+        setErrorMessage('No se pudo completar la descarga.')
         dataConnection.close()
       })
 

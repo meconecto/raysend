@@ -9,13 +9,13 @@ describe('StopButton', () => {
     const { getByText } = render(
       <StopButton onClick={() => {}} isDownloading />,
     )
-    expect(getByText('Stop Download')).toBeInTheDocument()
+    expect(getByText('Cancelar descarga')).toBeInTheDocument()
   })
 
   it('calls handler', () => {
     const fn = vi.fn()
     const { getByText } = render(<StopButton onClick={fn} />)
-    fireEvent.click(getByText('Stop Upload'))
+    fireEvent.click(getByText('Dejar de compartir'))
     expect(fn).toHaveBeenCalled()
   })
 })

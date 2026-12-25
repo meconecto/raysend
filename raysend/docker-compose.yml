@@ -1,0 +1,77 @@
+# Lo que corre en raysend.meconecto.net. Dokploy lo vuelve a desplegar con cada
+# cambio en main. TURN_SECRET se carga en Dokploy, no aca.
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: raysend/Dockerfile
+    restart: unless-stopped
+    expose:
+      - '3000'
+    environment:
+      PORT: '3000'
+      COTURN_ENABLED: 'true'
+      TURN_HOST: raysend.meconecto.net
+      TURN_REALM: raysend.meconecto.net
+      TURN_SECRET: ${TURN_SECRET:?}
+      STUN_SERVER: stun:raysend.meconecto.net:3478
+      RATE_LIMIT_ENABLED: 'true'
+      # Un solo proxy delante: Traefik
+      RATE_LIMIT_PROXY_HOPS: '1'
+    mem_limit: 512m
+
+  # Relay para cuando los dos navegadores no pueden conectarse directo.
+  # Los puertos publicados por Docker no pasan por ufw.
+  coturn:
+    image: coturn/coturn:4.19.2
+    restart: unless-stopped
+    ports:
+      - '3478:3478/tcp'
+      - '3478:3478/udp'
+      # Por encima del rango efimero de Linux (32768-60999), para no chocar
+      - '61000-61100:61000-61100/udp'
+    networks:
+      turn:
+        ipv4_address: 10.213.47.10
+    command:
+      - -n
+      - --log-file=stdout
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?}
+      - --realm=raysend.meconecto.net
+      - --listening-ip=10.213.47.10
+      - --relay-ip=10.213.47.10
+      - --external-ip=189.11.181.119/10.213.47.10
+      - --min-port=61000
+      - --max-port=61100
+      - --no-tls
+      - --no-multicast-peers
+      - --no-tcp-relay
+      - --user-quota=12
+      - --total-quota=100
+      # Bytes por segundo: ~100 Mbit/s por sesion, ~200 Mbit/s en total
+      - --max-bps=12500000
+      - --bps-capacity=25000000
+      # Cuando los dos lados usan el relay, coturn se habla a si mismo por su
+      # IP interna. Solo se permite esa; el resto de redes internas, no.
+      - --allowed-peer-ip=10.213.47.10
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.0.0.0-192.0.0.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=198.18.0.0-198.19.255.255
+      - --denied-peer-ip=::1
+      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+    mem_limit: 256m
+
+networks:
+  turn:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.213.47.0/24

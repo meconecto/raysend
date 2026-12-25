@@ -23,19 +23,20 @@ export default function PasswordField({
     <div className="flex flex-col w-full">
       <InputLabel
         hasError={isInvalid}
-        tooltip="The downloader must provide this password to start downloading the file. If you don't specify a password here, any downloader with the link to the file will be able to download it. It is not used to encrypt the file, as this is performed by WebRTC's DTLS already."
+        tooltip="Quien reciba el enlace va a necesitar esta contraseña para descargar. Si la dejás vacía, alcanza con tener el enlace. El archivo viaja cifrado en los dos casos."
       >
-        {isRequired ? 'Password' : 'Password (optional)'}
+        {isRequired ? 'Contraseña' : 'Contraseña (opcional)'}
       </InputLabel>
       <input
-        autoFocus
+        autoFocus={isRequired}
+        aria-label="Contraseña"
         type="password"
-        className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 ${
+        className={`w-full px-3 py-2 border rounded-[10px] ${
           isInvalid
             ? 'border-red-500 dark:border-red-400'
             : 'border-stone-300 dark:border-stone-600'
         } bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100`}
-        placeholder="Enter a secret password for this slice of FilePizza..."
+        placeholder="Escribí una contraseña"
         value={value}
         onChange={handleChange}
       />

@@ -2,14 +2,72 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: 'Saira';
+  src: url('/fonts/saira.woff2') format('woff2');
+  font-weight: 700 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/*
+ * Marca RaySend. Los componentes de FilePizza usan los grises "stone" de
+ * Tailwind; aca se cambian por la escala azul noche del logo, asi la mayoria
+ * no hace falta tocarlos y las actualizaciones se fusionan sin conflictos.
+ */
 @theme {
   --animate-spin-slow: spin 16s linear infinite;
+
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Saira', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ray: #29abe2;
+  --color-send: #ff9100;
+  --color-night: #001925;
+
+  --color-stone-50: #f4fafc;
+  --color-stone-100: #eaf4f9;
+  --color-stone-200: #d9e7ee;
+  --color-stone-300: #c3d7e1;
+  --color-stone-400: #a9c3d0;
+  --color-stone-500: #7d9dad;
+  --color-stone-600: #2b5266;
+  --color-stone-700: #163d50;
+  --color-stone-800: #04222f;
+  --color-stone-900: #001925;
 }
 
 html {
   height: 100dvh;
+  background: var(--color-night);
+  color-scheme: dark;
 }
 
 body {
   min-height: 100dvh;
+  color: var(--color-stone-100);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ray);
+  outline-offset: 2px;
+}
+
+@utility btn-primary {
+  background: var(--color-send);
+  color: var(--color-night);
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 150ms;
+
+  &:hover {
+    background: #ffa733;
+  }
 }

@@ -6,9 +6,9 @@ export default function ReturnHome(): JSX.Element {
     <div className="flex justify-center">
       <Link
         to="/"
-        className="text-stone-500 dark:text-stone-200 hover:underline"
+        className="text-stone-500 dark:text-stone-200 underline hover:text-stone-100"
       >
-        Serve up a fresh slice &raquo;
+        Enviar otro archivo
       </Link>
     </div>
   )

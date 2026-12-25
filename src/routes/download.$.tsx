@@ -38,7 +38,7 @@ export const Route = createFileRoute('/download/$')({
     if (!channel) throw notFound()
     return { slug, uploaderPeerID: channel.uploaderPeerID }
   },
-  head: () => ({ meta: [{ title: 'FilePizza • Your files, delivered.' }] }),
+  head: () => ({ meta: [{ title: 'RaySend: te enviaron un archivo' }] }),
   component: DownloadPage,
 })
 
@@ -46,9 +46,9 @@ export function DownloadPage(): JSX.Element {
   const { slug, uploaderPeerID } = Route.useLoaderData()
 
   return (
-    <div className="flex flex-col items-center space-y-5 py-10 max-w-2xl mx-auto">
-      <Spinner direction="down" />
+    <div className="flex flex-col items-center space-y-5 py-6 px-4 max-w-xl mx-auto">
       <Wordmark />
+      <Spinner />
       <WebRTCPeerProvider>
         <Downloader uploaderPeerID={uploaderPeerID} />
         <ReportTermsViolationButton

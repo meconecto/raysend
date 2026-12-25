@@ -8,7 +8,7 @@ describe('StartButton', () => {
   it('calls handler', () => {
     const fn = vi.fn()
     const { getByText } = render(<StartButton onClick={fn} />)
-    fireEvent.click(getByText('Start'))
+    fireEvent.click(getByText('Crear enlace'))
     expect(fn).toHaveBeenCalled()
   })
 })

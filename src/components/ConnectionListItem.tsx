@@ -2,6 +2,17 @@ import React, { JSX } from 'react'
 import { UploaderConnection, UploaderConnectionStatus } from '../types'
 import ProgressBar from './ProgressBar'
 
+const STATUS_TEXT: Record<UploaderConnectionStatus, string> = {
+  [UploaderConnectionStatus.Pending]: 'Conectando',
+  [UploaderConnectionStatus.Ready]: 'Listo para descargar',
+  [UploaderConnectionStatus.Paused]: 'En pausa',
+  [UploaderConnectionStatus.Uploading]: 'Enviando',
+  [UploaderConnectionStatus.Done]: 'Completado',
+  [UploaderConnectionStatus.Authenticating]: 'Verificando contraseña',
+  [UploaderConnectionStatus.InvalidPassword]: 'Contraseña incorrecta',
+  [UploaderConnectionStatus.Closed]: 'Desconectado',
+}
+
 export function ConnectionListItem({
   conn,
 }: {
@@ -10,17 +21,17 @@ export function ConnectionListItem({
   const getStatusColor = (status: UploaderConnectionStatus) => {
     switch (status) {
       case UploaderConnectionStatus.Uploading:
-        return 'bg-blue-500 dark:bg-blue-600'
+        return 'bg-ray'
       case UploaderConnectionStatus.Paused:
-        return 'bg-yellow-500 dark:bg-yellow-600'
+        return 'bg-yellow-400'
       case UploaderConnectionStatus.Done:
-        return 'bg-green-500 dark:bg-green-600'
+        return 'bg-green-500'
       case UploaderConnectionStatus.Closed:
-        return 'bg-red-500 dark:bg-red-600'
+        return 'bg-red-400'
       case UploaderConnectionStatus.InvalidPassword:
-        return 'bg-red-500 dark:bg-red-600'
+        return 'bg-red-400'
       default:
-        return 'bg-stone-500 dark:bg-stone-600'
+        return 'bg-stone-400'
     }
   }
 
@@ -35,26 +46,26 @@ export function ConnectionListItem({
                 <span className="text-stone-400">v{conn.browserVersion}</span>
               </>
             ) : (
-              'Downloader'
+              'Receptor'
             )}
           </span>
           <span
-            className={`px-1.5 py-0.5 text-white rounded-md transition-colors duration-200 font-medium text-[10px] ${getStatusColor(
+            className={`px-1.5 py-0.5 text-stone-900 rounded-md transition-colors duration-200 font-bold text-xs ${getStatusColor(
               conn.status,
             )}`}
           >
-            {conn.status.replace(/_/g, ' ')}
+            {STATUS_TEXT[conn.status]}
           </span>
         </div>
 
         <div className="text-sm text-stone-500 dark:text-stone-400">
           <div>
-            Completed: {conn.completedFiles} / {conn.totalFiles} files
+            Completados: {conn.completedFiles} de {conn.totalFiles}
           </div>
           {conn.uploadingFileName &&
             conn.status === UploaderConnectionStatus.Uploading && (
               <div>
-                Current file: {Math.round(conn.currentFileProgress * 100)}%
+                Archivo actual: {Math.round(conn.currentFileProgress * 100)}%
               </div>
             )}
         </div>

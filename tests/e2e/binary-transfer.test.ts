@@ -77,11 +77,11 @@ for (const testCase of testCases) {
       }
 
       await expect(
-        uploaderPage.getByText('DONE', { exact: true }),
+        uploaderPage.getByText('Completado', { exact: true }),
       ).toBeVisible()
       await expect(
         uploaderPage.getByText(
-          `Completed: ${files.length} / ${files.length} files`,
+          `Completados: ${files.length} de ${files.length}`,
         ),
       ).toBeVisible()
       expect(await maxPercentage()).toBe(100)

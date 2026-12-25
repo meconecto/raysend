@@ -1,7 +1,6 @@
 import { test, expect } from './fixtures'
 import type { Browser, Page } from '@playwright/test'
 import { readFileSync } from 'fs'
-import config from '../../src/config'
 import { createBrowserContexts, selectFile, startUpload } from './helpers'
 
 const CONTENT = 'a slice of pizza\n'.repeat(1000)
@@ -58,69 +57,36 @@ async function expectDownloadButton(page: Page, logs: string[]) {
 }
 
 test.describe('share links', () => {
-  test('offers a short and a long link that both lead to the file', async ({
+  test('offers one short link that leads to the file', async ({
     browser,
   }, testInfo) => {
-    const { uploaderPage, cleanup } = await createBrowserContexts(browser)
-    const first = await newPage(browser)
-    const second = await newPage(browser)
+    const { uploaderPage, downloaderPage, cleanup } =
+      await createBrowserContexts(browser)
     try {
       await selectFile(uploaderPage, 'codes.txt', CONTENT)
-      await startUpload(uploaderPage)
-
-      const longUrl = await uploaderPage
-        .locator('#copyable-input-long-url')
-        .inputValue()
-      const shortUrl = await uploaderPage
-        .locator('#copyable-input-short-url')
-        .inputValue()
-
-      // A short code is eight characters; the long one is that many toppings.
-      expect(shortUrl).toMatch(/\/download\/[a-z0-9]{8}$/)
-      expect(longUrl).toMatch(
-        new RegExp(
-          `/download/${Array(config.longSlug.numWords).fill('[a-z]+').join('/')}$`,
-        ),
-      )
-      expect(shortUrl).not.toBe(longUrl)
-      await expect(uploaderPage.locator('svg').first()).toBeVisible() // QR code
-
-      const viaShort = await download(
-        first.page,
-        shortUrl,
+      const url = await startUpload(uploaderPage)
+      expect(url).toMatch(/\/download\/[a-z0-9]{8}$/)
+      const result = await download(
+        downloaderPage,
+        url,
         testInfo.outputPath('short.txt'),
       )
-      const viaLong = await download(
-        second.page,
-        longUrl,
-        testInfo.outputPath('long.txt'),
-      )
-      for (const result of [viaShort, viaLong]) {
-        expect(result.name).toBe('codes.txt')
-        expect(result.content).toBe(CONTENT)
-      }
+      expect(result).toEqual({ name: 'codes.txt', content: CONTENT })
     } finally {
-      await first.close()
-      await second.close()
       await cleanup()
     }
   })
 
-  test('each upload gets its own codes', async ({ browser }) => {
+  test('each upload gets its own link', async ({ browser }) => {
     const first = await newPage(browser)
     const second = await newPage(browser)
     try {
-      const urls: string[][] = []
+      const urls: string[] = []
       for (const { page } of [first, second]) {
         await selectFile(page, 'same-name.txt', 'same content')
-        await startUpload(page)
-        urls.push([
-          await page.locator('#copyable-input-short-url').inputValue(),
-          await page.locator('#copyable-input-long-url').inputValue(),
-        ])
+        urls.push(await startUpload(page))
       }
-      expect(urls[0][0]).not.toBe(urls[1][0])
-      expect(urls[0][1]).not.toBe(urls[1][1])
+      expect(urls[0]).not.toBe(urls[1])
     } finally {
       await first.close()
       await second.close()
@@ -133,9 +99,9 @@ test.describe('share links', () => {
     try {
       await selectFile(page, 'copy.txt', 'copy me')
       await startUpload(page)
-      const copy = page.getByRole('button', { name: 'Copy' }).first()
+      const copy = page.getByRole('button', { name: 'Copiar' }).first()
       await copy.click()
-      await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible()
     } finally {
       await context.close()
     }
@@ -161,7 +127,7 @@ test.describe('several downloaders', () => {
         await expectDownloadButton(page, [...logs, ...uploaderLogs])
       }
       await expect(
-        uploaderPage.getByText('READY', { exact: true }),
+        uploaderPage.getByText('Listo para descargar', { exact: true }),
       ).toHaveCount(3)
 
       const results = await Promise.all(
@@ -177,14 +143,12 @@ test.describe('several downloaders', () => {
       for (const content of results) expect(content).toBe(CONTENT)
 
       for (const { page } of downloaders) {
-        await expect(page.getByText(/You downloaded/i)).toBeVisible()
+        await expect(page.getByText(/Descargaste/i)).toBeVisible()
       }
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
-        3,
-      )
       await expect(
-        uploaderPage.getByText('Completed: 1 / 1 files'),
+        uploaderPage.getByText('Completado', { exact: true }),
       ).toHaveCount(3)
+      await expect(uploaderPage.getByText('Completados: 1 de 1')).toHaveCount(3)
     } finally {
       await Promise.all(downloaders.map(({ close }) => close()))
       await cleanup()
@@ -206,9 +170,9 @@ test.describe('several downloaders', () => {
         shareUrl,
         testInfo.outputPath('1.txt'),
       )
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
-        1,
-      )
+      await expect(
+        uploaderPage.getByText('Completado', { exact: true }),
+      ).toHaveCount(1)
       const second = await download(
         late.page,
         shareUrl,
@@ -217,9 +181,9 @@ test.describe('several downloaders', () => {
 
       expect(first.content).toBe(CONTENT)
       expect(second.content).toBe(CONTENT)
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
-        2,
-      )
+      await expect(
+        uploaderPage.getByText('Completado', { exact: true }),
+      ).toHaveCount(2)
     } finally {
       await early.close()
       await late.close()
@@ -255,7 +219,7 @@ test.describe('several downloaders', () => {
       const path = testInfo.outputPath('steady.txt')
       await file.saveAs(path)
       expect(readFileSync(path, 'utf8')).toBe(CONTENT)
-      await expect(stayer.page.getByText(/You downloaded/i)).toBeVisible()
+      await expect(stayer.page.getByText(/Descargaste/i)).toBeVisible()
     } finally {
       await stayer.close()
       await cleanup()

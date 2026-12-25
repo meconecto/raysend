@@ -34,7 +34,9 @@ export function useUploaderChannel(
           '[UploaderChannel] failed to create channel:',
           response.status,
         )
-        throw new Error('Network response was not ok')
+        throw new Error(
+          'No se pudo crear el enlace. Recargá la página para probar de nuevo.',
+        )
       }
       const created = await response.json()
       console.log('[UploaderChannel] channel created successfully:', {
@@ -68,7 +70,9 @@ export function useUploaderChannel(
           '[UploaderChannel] failed to renew channel',
           response.status,
         )
-        throw new Error('Network response was not ok')
+        throw new Error(
+          'No se pudo crear el enlace. Recargá la página para probar de nuevo.',
+        )
       }
       const renewed = await response.json()
       console.log('[UploaderChannel] channel renewed successfully')

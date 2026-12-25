@@ -25,9 +25,7 @@ async function renderReport(request: typeof fetch, peer = new TestPeer()) {
       </WebRTCProvider>
     </QueryClientProvider>,
   )
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Report terms violation' }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: 'Denunciar este envío' }))
   return { peer, location }
 }
 
@@ -35,7 +33,7 @@ describe('ReportTermsViolationButton', () => {
   it('opens the report dialog and cancels it', async () => {
     await renderReport(async () => Response.json({}))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -43,7 +41,9 @@ describe('ReportTermsViolationButton', () => {
     const request = vi.fn(async () => Response.json({}))
     const { peer, location } = await renderReport(request)
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Confirm report' }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Confirmar denuncia' }),
+      )
     })
     expect(request).toHaveBeenCalledWith(
       '/api/destroy',
@@ -61,7 +61,7 @@ describe('ReportTermsViolationButton', () => {
 
 it('dismisses the dialog only when clicking outside its content', async () => {
   await renderReport(async () => Response.json({}))
-  fireEvent.click(screen.getByRole('heading', { name: /suspicious delivery/i }))
+  fireEvent.click(screen.getByRole('heading', { name: /algo sospechoso/i }))
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('dialog'))
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -74,7 +74,9 @@ it('redirects after two seconds even when the request fails and the peer does no
   vi.useFakeTimers()
   try {
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Confirm report' }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Confirmar denuncia' }),
+      )
     })
     expect(location.href).toBe('/')
     act(() => vi.advanceTimersByTime(2_000))
@@ -93,7 +95,9 @@ it('re-enables reporting when the peer fails to start the connection', async () 
   await renderReport(async () => Response.json({}), new UnavailablePeer())
 
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm report' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar denuncia' }))
   })
-  expect(screen.getByRole('button', { name: 'Confirm report' })).toBeEnabled()
+  expect(
+    screen.getByRole('button', { name: 'Confirmar denuncia' }),
+  ).toBeEnabled()
 })

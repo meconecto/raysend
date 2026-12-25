@@ -20,7 +20,7 @@ describe('Downloader subcomponents', () => {
       { wrapper: TestRouter },
     )
     await waitFor(() => {
-      expect(getByText('Having trouble connecting?')).toBeInTheDocument()
+      expect(getByText('¿No conecta?')).toBeInTheDocument()
     })
   })
 
@@ -29,7 +29,7 @@ describe('Downloader subcomponents', () => {
       <DownloadComplete filesInfo={files} bytesDownloaded={1} totalSize={1} />,
       { wrapper: TestRouter },
     )
-    expect(getByText('You downloaded 1 file.')).toBeInTheDocument()
+    expect(getByText('Descargaste 1 archivo')).toBeInTheDocument()
   })
 
   it('DownloadInProgress shows stop button', () => {
@@ -41,14 +41,14 @@ describe('Downloader subcomponents', () => {
         onStop={() => {}}
       />,
     )
-    expect(getByText('Stop Download')).toBeInTheDocument()
+    expect(getByText('Cancelar descarga')).toBeInTheDocument()
   })
 
   it('ReadyToDownload shows start button', () => {
     const { getByText } = render(
       <ReadyToDownload filesInfo={files} onStart={() => {}} />,
     )
-    expect(getByText('Download')).toBeInTheDocument()
+    expect(getByText('Descargar')).toBeInTheDocument()
   })
 
   it('PasswordEntry submits value', () => {
@@ -56,13 +56,10 @@ describe('Downloader subcomponents', () => {
     const { getByPlaceholderText, getByText } = render(
       <PasswordEntry errorMessage={null} onSubmit={(v) => (submitted = v)} />,
     )
-    fireEvent.change(
-      getByPlaceholderText(
-        'Enter a secret password for this slice of FilePizza...',
-      ),
-      { target: { value: 'secret' } },
-    )
-    fireEvent.submit(getByText('Unlock'))
+    fireEvent.change(getByPlaceholderText('Escribí una contraseña'), {
+      target: { value: 'secret' },
+    })
+    fireEvent.submit(getByText('Desbloquear'))
     expect(submitted).toBe('secret')
   })
 })

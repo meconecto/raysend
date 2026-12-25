@@ -8,7 +8,7 @@ describe('DownloadButton', () => {
   it('calls onClick', () => {
     const fn = vi.fn()
     const { getByText } = render(<DownloadButton onClick={fn} />)
-    fireEvent.click(getByText('Download'))
+    fireEvent.click(getByText('Descargar'))
     expect(fn).toHaveBeenCalled()
   })
 })

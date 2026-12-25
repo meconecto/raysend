@@ -68,7 +68,7 @@ test('a download whose first request was dropped can be requested again', async 
     expect(result.status).toBe(200)
     expect(result.text.length).toBe(CONTENT.length)
     expect(result.text === CONTENT).toBe(true)
-    await expect(downloaderPage.getByText(/You downloaded/i)).toBeVisible()
+    await expect(downloaderPage.getByText(/Descargaste/i)).toBeVisible()
   } finally {
     await cleanup()
   }

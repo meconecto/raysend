@@ -8,6 +8,6 @@ import ReturnHome from '../../src/components/ReturnHome'
 describe('ReturnHome', () => {
   it('links to home', () => {
     const { getByText } = render(<ReturnHome />, { wrapper: TestRouter })
-    expect(getByText(/Serve up/).getAttribute('href')).toBe('/')
+    expect(getByText(/Enviar otro/).getAttribute('href')).toBe('/')
   })
 })

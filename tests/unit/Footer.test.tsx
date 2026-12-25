@@ -1,18 +1,15 @@
-/// <reference types="@testing-library/jest-dom" />
-import React from 'react'
-import { render, fireEvent } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
 import Footer from '../../src/components/Footer'
 
-Object.defineProperty(window, 'location', {
-  value: { href: '' },
-  writable: true,
-})
-
-describe('Footer', () => {
-  it('redirects to donate link', () => {
-    const { getByText } = render(<Footer />)
-    fireEvent.click(getByText('Donate'))
-    expect(window.location.href).toContain('coinbase')
-  })
+it('credits FilePizza and links to the code', () => {
+  render(<Footer />)
+  expect(screen.getByRole('link', { name: 'FilePizza' })).toHaveAttribute(
+    'href',
+    'https://github.com/kern/filepizza',
+  )
+  expect(screen.getByRole('link', { name: 'Código' })).toHaveAttribute(
+    'href',
+    'https://github.com/meconecto/raysend',
+  )
 })

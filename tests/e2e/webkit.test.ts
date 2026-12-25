@@ -23,7 +23,7 @@ test('saves downloads through the Blob fallback, not the service worker', async 
 
     expect(download.suggestedFilename()).toBe('webkit.txt')
     expect(readFileSync(path, 'utf8')).toBe(content)
-    await expect(downloaderPage.getByText(/You downloaded/i)).toBeVisible()
+    await expect(downloaderPage.getByText(/Descargaste/i)).toBeVisible()
     expect(
       await downloaderPage.evaluate(
         async () => (await navigator.serviceWorker.getRegistrations()).length,

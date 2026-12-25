@@ -32,26 +32,30 @@ async function renderDownloader() {
   return { peer, open, receive }
 }
 
-describe('Downloader', () => {
+describe('Receptor', () => {
   it('renders the states from connection through download completion', async () => {
     const { receive, open } = await renderDownloader()
-    expect(screen.getByText(/Connecting to uploader/)).toBeInTheDocument()
+    expect(screen.getByText(/Conectando con quien envía/)).toBeInTheDocument()
     open()
     expect(
-      screen.getByText('Uh oh... Something went wrong.'),
+      screen.getByText(
+        'Algo salió mal. Recargá la página para probar de nuevo.',
+      ),
     ).toBeInTheDocument()
     receive({
       type: MessageType.PasswordRequired,
       errorMessage: 'Incorrect password',
     })
-    expect(screen.getByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Desbloquear' }),
+    ).toBeInTheDocument()
     receive({
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 1 }],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar' }))
     expect(
-      screen.getByRole('button', { name: 'Stop Download' }),
+      screen.getByRole('button', { name: 'Cancelar descarga' }),
     ).toBeInTheDocument()
     receive({
       type: MessageType.Chunk,
@@ -60,16 +64,14 @@ describe('Downloader', () => {
       bytes: Uint8Array.of(65).buffer,
       final: true,
     })
-    expect(
-      await screen.findByText('You downloaded 1 file.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Descargaste 1 archivo')).toBeInTheDocument()
   })
 
   it('shows a link home when the uploader reports an error', async () => {
     const { receive } = await renderDownloader()
     receive({ type: MessageType.Error, error: 'Transfer unavailable' })
     expect(screen.getByText('Transfer unavailable')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /serve up/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /enviar otro/i })).toHaveAttribute(
       'href',
       '/',
     )
@@ -82,18 +84,18 @@ describe('Downloader', () => {
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 2 }],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar' }))
     expect(
-      screen.getByRole('button', { name: 'Stop Download' }),
+      screen.getByRole('button', { name: 'Cancelar descarga' }),
     ).toBeInTheDocument()
 
     act(() => peer.connection.close())
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      /uploader stopped sharing or lost their connection/,
+      /envía dejó de compartir o perdió la conexión/,
     )
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
-    expect(screen.getByRole('link', { name: /serve up/i })).toHaveAttribute(
+    expect(screen.queryByRole('button', { name: 'Descargar' })).toBeNull()
+    expect(screen.getByRole('link', { name: /enviar otro/i })).toHaveAttribute(
       'href',
       '/',
     )
@@ -106,11 +108,13 @@ describe('Downloader', () => {
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 2 }],
     })
-    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Descargar' }),
+    ).toBeInTheDocument()
 
     act(() => peer.connection.close())
 
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Descargar' })).toBeNull()
     expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 
@@ -121,11 +125,11 @@ describe('Downloader', () => {
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 2 }],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Stop Download' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar descarga' }))
 
-    expect(screen.getByText('You stopped this download.')).toBeInTheDocument()
+    expect(screen.getByText('Cancelaste la descarga')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Descargar' })).toBeNull()
   })
 })

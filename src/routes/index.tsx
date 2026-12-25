@@ -18,11 +18,17 @@ import { pluralize } from '../utils/pluralize'
 import TermsAcceptance from '../components/TermsAcceptance'
 import AddFilesButton from '../components/AddFilesButton'
 
-function PageWrapper({ children }: { children: React.ReactNode }): JSX.Element {
+function PageWrapper({
+  children,
+  hero = false,
+}: {
+  children: React.ReactNode
+  hero?: boolean
+}): JSX.Element {
   return (
-    <div className="flex flex-col items-center space-y-5 py-10 max-w-2xl mx-auto px-4">
-      <Spinner direction="up" />
-      <Wordmark />
+    <div className="flex flex-col items-center space-y-5 py-6 max-w-xl mx-auto px-4">
+      {hero && <Spinner hero />}
+      <Wordmark hero={hero} />
       {children}
     </div>
   )
@@ -34,9 +40,13 @@ function InitialState({
   onDrop: (files: UploadedFile[]) => void
 }): JSX.Element {
   return (
-    <PageWrapper>
-      <div className="flex flex-col items-center space-y-1 max-w-md">
-        <TitleText>Peer-to-peer file transfers in your browser.</TitleText>
+    <PageWrapper hero>
+      <div className="flex flex-col items-center space-y-2 max-w-md">
+        <TitleText>De tu pantalla a la suya, sin escalas</TitleText>
+        <SubtitleText>
+          Los archivos van directo a la otra persona. No se guardan en ningún
+          servidor.
+        </SubtitleText>
       </div>
       <DropZone onDrop={onDrop} />
       <TermsAcceptance />
@@ -49,6 +59,7 @@ function useUploaderFileListData(uploadedFiles: UploadedFile[]) {
     return uploadedFiles.map((item) => ({
       fileName: getFileName(item),
       type: item.type,
+      size: item.size,
     }))
   }, [uploadedFiles])
 }
@@ -74,10 +85,9 @@ function ConfirmUploadState({
   return (
     <PageWrapper>
       <TitleText>
-        You are about to start uploading{' '}
-        {pluralize(uploadedFiles.length, 'file', 'files')}.{' '}
-        <AddFilesButton onAdd={onAddFiles} />
+        Vas a enviar {pluralize(uploadedFiles.length, 'archivo', 'archivos')}
       </TitleText>
+      <AddFilesButton onAdd={onAddFiles} />
       <UploadFileList files={fileListData} onRemove={onRemoveFile} />
       <PasswordField value={password} onChange={onChangePassword} />
       <div className="flex space-x-4">
@@ -100,11 +110,9 @@ function UploadingState({
   const fileListData = useUploaderFileListData(uploadedFiles)
   return (
     <PageWrapper>
-      <TitleText>
-        You are uploading {pluralize(uploadedFiles.length, 'file', 'files')}.
-      </TitleText>
+      <TitleText>Listo, pasale este enlace</TitleText>
       <SubtitleText>
-        Leave this tab open. FilePizza does not store files.
+        Cuando lo abra, va a poder empezar la descarga.
       </SubtitleText>
       <UploadFileList files={fileListData} />
       <WebRTCPeerProvider>

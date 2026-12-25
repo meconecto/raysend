@@ -7,14 +7,14 @@ export default function TermsAcceptance(): JSX.Element {
   return (
     <>
       <div className="flex justify-center">
-        <span className="text-xs text-stone-600 dark:text-stone-400">
-          By selecting a file, you agree to{' '}
+        <span className="text-sm text-stone-600 dark:text-stone-400">
+          Al elegir un archivo aceptás{' '}
           <button
             onClick={() => setShowModal(true)}
             className="underline hover:text-stone-900 dark:hover:text-stone-200 transition-colors duration-200"
-            aria-label="View upload terms"
+            aria-label="Ver las condiciones de uso"
           >
-            our terms
+            las condiciones de uso
           </button>
           .
         </span>
@@ -36,7 +36,7 @@ export default function TermsAcceptance(): JSX.Element {
               id="modal-title"
               className="text-xl font-bold mb-4 text-stone-900 dark:text-stone-50"
             >
-              FilePizza Terms
+              Condiciones de uso
             </h2>
 
             <div className="space-y-4 text-stone-700 dark:text-stone-300">
@@ -44,39 +44,39 @@ export default function TermsAcceptance(): JSX.Element {
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">📤</span>
                   <span className="text-sm">
-                    Files are shared directly between browsers — no server
-                    storage
+                    Los archivos van de un navegador al otro y no se guardan en
+                    ningún servidor
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">✅</span>
                   <span className="text-sm">
-                    Only upload files you have the right to share
+                    Compartí solo archivos que tengas derecho a compartir
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">🔒</span>
                   <span className="text-sm">
-                    Share download links only with known recipients
+                    Pasale el enlace solo a gente que conozcas
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">⚠️</span>
                   <span className="text-sm">
-                    No illegal or harmful content allowed
+                    No se permite contenido ilegal o dañino
                   </span>
                 </li>
               </ul>
 
-              <p className="text-sm italic">
-                By uploading a file, you confirm that you understand and agree
-                to these terms.
+              <p className="text-sm">
+                Al compartir un archivo confirmás que leíste y aceptás estas
+                condiciones.
               </p>
             </div>
 
             <div className="mt-6 flex justify-end">
               <CancelButton
-                text="Got it!"
+                text="Entendido"
                 onClick={() => setShowModal(false)}
               />
             </div>

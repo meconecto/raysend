@@ -1,0 +1,90 @@
+name: Actualizar desde FilePizza
+# Avisa con un pull request cuando FilePizza tiene cambios, y prueba antes si se
+# fusionan sin conflictos y si todo sigue funcionando. El pull request sale
+# directo de la rama de FilePizza, asi que no hace falta copiarla aca.
+on:
+  schedule:
+    - cron: '23 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Rama que se actualiza
+        default: main
+permissions:
+  contents: read
+  pull-requests: write
+env:
+  BASE: ${{ inputs.base || 'main' }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  actualizar:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE }}
+          fetch-depth: 0
+      - name: Buscar cambios y fusionar
+        id: merge
+        run: |
+          git config user.name raysend
+          git config user.email raysend@users.noreply.github.com
+          git fetch https://github.com/kern/filepizza.git main
+          nuevos=$(git rev-list --count HEAD..FETCH_HEAD)
+          echo "nuevos=$nuevos" >> "$GITHUB_OUTPUT"
+          [ "$nuevos" = 0 ] && exit 0
+          if git merge --no-edit FETCH_HEAD; then
+            echo "limpio=si" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > "$RUNNER_TEMP/conflictos"
+          fi
+      - uses: pnpm/action-setup@v6
+        if: steps.merge.outputs.limpio == 'si'
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        if: steps.merge.outputs.limpio == 'si'
+        with:
+          node-version-file: .nvmrc
+      - name: Pruebas
+        id: pruebas
+        if: steps.merge.outputs.limpio == 'si'
+        continue-on-error: true
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm type:check
+          pnpm test
+          pnpm build
+          pnpm test:e2e --project=chromium
+      - name: Abrir o comentar el pull request
+        if: steps.merge.outputs.nuevos != '0'
+        env:
+          NUEVOS: ${{ steps.merge.outputs.nuevos }}
+          LIMPIO: ${{ steps.merge.outputs.limpio }}
+          PRUEBAS: ${{ steps.pruebas.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "FilePizza tiene $NUEVOS cambios nuevos."
+            echo
+            if [ "$LIMPIO" != si ]; then
+              echo "**No se fusiona solo.** Hay que resolver estos archivos:"
+              sed 's/^/- /' "$RUNNER_TEMP/conflictos"
+            elif [ "$PRUEBAS" = success ]; then
+              echo "**Se puede aceptar.** Se fusiona sin conflictos y pasan todas las pruebas, incluidas transferencias reales."
+            else
+              echo "**No aceptar todavía.** Se fusiona sin conflictos, pero fallaron las pruebas."
+            fi
+            echo
+            echo "[Detalle]($RUN)"
+          } > "$RUNNER_TEMP/texto.md"
+          pr=$(gh pr list --base "$BASE" --state open --json number,headRepositoryOwner \
+            --jq 'map(select(.headRepositoryOwner.login == "kern"))[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr comment "$pr" --body-file "$RUNNER_TEMP/texto.md"
+          else
+            gh pr create --base "$BASE" --head kern:main \
+              --title "Actualizar FilePizza" --body-file "$RUNNER_TEMP/texto.md"
+          fi

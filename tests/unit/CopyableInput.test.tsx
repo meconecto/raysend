@@ -13,9 +13,11 @@ Object.assign(navigator, {
 
 describe('CopyableInput', () => {
   it('copies text when button clicked', async () => {
-    const { getByText } = render(<CopyableInput label="URL" value="hello" />)
+    const { getByText } = render(
+      <CopyableInput id="url" label="URL" value="hello" />,
+    )
     await act(async () => {
-      fireEvent.click(getByText('Copy'))
+      fireEvent.click(getByText('Copiar'))
     })
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('hello')
   })

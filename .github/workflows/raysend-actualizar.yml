@@ -67,7 +67,7 @@ jobs:
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "FilePizza tiene $NUEVOS cambios nuevos."
+            echo "Cambios nuevos en FilePizza: $NUEVOS."
             echo
             if [ "$LIMPIO" != si ]; then
               echo "**No se fusiona solo.** Hay que resolver estos archivos:"

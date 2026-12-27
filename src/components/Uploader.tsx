@@ -10,6 +10,7 @@ import { useUploaderConnections } from '../hooks/useUploaderConnections'
 import { CopyableInput } from './CopyableInput'
 import { ConnectionListItem } from './ConnectionListItem'
 import { ErrorMessage } from './ErrorMessage'
+import { useReportUse } from '../hooks/usePortal'
 import { setTransferProgress } from '../hooks/useTransferProgress'
 
 const QR_CODE_SIZE = 104
@@ -55,6 +56,17 @@ export default function Uploader({
     setTransferProgress(progress)
     return () => setTransferProgress(null)
   }, [progress])
+
+  // Un envio cuenta como un uso cuando llega completo por primera vez, aunque
+  // despues lo descarguen mas personas.
+  const delivered = connections.some(
+    (conn) => conn.status === UploaderConnectionStatus.Done,
+  )
+  const report = useReportUse()
+
+  useEffect(() => {
+    if (delivered) report()
+  }, [delivered, report])
 
   if (error) {
     return <ErrorMessage message={error.message} />

@@ -6,6 +6,7 @@ import {
   Scripts,
 } from '@tanstack/react-router'
 import Footer from '../components/Footer'
+import PortalStrip from '../components/PortalStrip'
 import stylesHref from '../styles.css?url'
 import FilePizzaQueryClientProvider from '../components/QueryClientProvider'
 
@@ -55,6 +56,7 @@ export function RootDocument({
       <body>
         <FilePizzaQueryClientProvider>
           <main>{children}</main>
+          <PortalStrip />
           <Footer />
         </FilePizzaQueryClientProvider>
         <Scripts />

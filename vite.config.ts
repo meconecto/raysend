@@ -9,11 +9,13 @@ import { defineConfig } from 'vite'
 // broad connect-src. The policy still blocks third-party scripts, plugins,
 // framing by other sites and form posts elsewhere. HSTS is intentionally left
 // to whatever terminates TLS in front of the app.
+const portal = process.env.VITE_PORTAL_URL
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // The other tools' icons come from the portal.
+  `img-src 'self' data: blob:${portal ? ` ${new URL(portal).origin}` : ''}`,
   "font-src 'self' data:",
   "connect-src 'self' https: wss: http: ws:",
   "frame-src 'self'",

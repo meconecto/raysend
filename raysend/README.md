@@ -7,6 +7,7 @@ Fork de [FilePizza](https://github.com/kern/filepizza) con la marca RaySend y en
 - **Colores y tipografía:** `src/styles.css`. Redefine los grises `stone` de Tailwind, así la mayoría de los componentes no se toca.
 - **Logo:** `src/components/Logo.tsx`, `Spinner.tsx` (el avión que avanza con la transferencia) y `Wordmark.tsx`. El ícono y la vista previa están en `public/`.
 - **Textos:** en español, dentro de cada componente. Las pruebas buscan esos mismos textos.
+- **Tira y contador:** `src/portal.ts`, `src/hooks/usePortal.ts` y `src/components/PortalStrip.tsx` los piden a [apps.meconecto.net](https://apps.meconecto.net). Un envío suma un uso cuando llega completo por primera vez; el aviso no dice nada del archivo ni de las personas. La dirección se define al compilar con `VITE_PORTAL_URL`; vacía, no se pide nada.
 - Solo modo oscuro y un solo enlace, el corto.
 
 La lógica de transferencia (`src/protocol`, `src/channel.ts`, `src/routes/api.*`) no se modifica.

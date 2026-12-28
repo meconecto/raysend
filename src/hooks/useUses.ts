@@ -1,25 +1,18 @@
 import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadTools, loadUses, portalUrl, reportUse } from '../portal'
+import { loadUses, portalUrl, reportUse } from '../portal'
 
 const USES_KEY = ['portal', 'uses']
 const once = { retry: false, staleTime: Infinity, refetchOnReconnect: false }
 
-export function usePortal() {
-  const enabled = Boolean(portalUrl())
-  const { data: tools = [] } = useQuery({
-    queryKey: ['portal', 'tools'],
-    queryFn: loadTools,
-    enabled,
-    ...once,
-  })
+export function useUses(): number | undefined {
   const { data: uses } = useQuery({
     queryKey: USES_KEY,
     queryFn: loadUses,
-    enabled,
+    enabled: Boolean(portalUrl()),
     ...once,
   })
-  return { tools, uses }
+  return uses
 }
 
 // Suma un uso y actualiza el numero que se ve. Si falla, ese uso se pierde.

@@ -10,7 +10,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-# De ahi salen la tira de herramientas y el contador de usos.
+# De ahi sale el contador de usos.
 ARG VITE_PORTAL_URL=https://apps.meconecto.net
 ENV VITE_PORTAL_URL=$VITE_PORTAL_URL
 RUN pnpm build

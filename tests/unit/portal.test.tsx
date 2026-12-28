@@ -1,10 +1,9 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import PortalStrip from '../../src/components/PortalStrip'
+import PortalFooter from '../../src/components/PortalFooter'
 import Uploader from '../../src/components/Uploader'
 import WebRTCProvider from '../../src/components/WebRTCProvider'
 import { MessageType } from '../../src/messages'
-import { loadTools } from '../../src/portal'
 import {
   peerService,
   QueryClientProvider,
@@ -14,20 +13,9 @@ import {
 } from '../support/providers'
 
 const portal = 'https://apps.meconecto.net'
-const tool = {
-  id: 'raypass',
-  name: 'RayPass',
-  phrase: 'Creá contraseñas',
-  brand: 'ray',
-  url: 'https://raypass.meconecto.net',
-  icon: `${portal}/iconos/raypass.svg`,
-}
-
-let catalog: unknown
 let total: number
 let status: number
-const request = vi.fn(async (url: string, init: RequestInit) => {
-  if (url.endsWith('/apps.json')) return Response.json(catalog, { status })
+const request = vi.fn(async (_url: string, init: RequestInit) => {
   if (init.method === 'POST') total++
   return Response.json({ total }, { status })
 })
@@ -35,7 +23,6 @@ const posts = () =>
   request.mock.calls.filter(([, init]) => init.method === 'POST')
 
 beforeEach(() => {
-  catalog = [tool]
   total = 1233
   status = 200
   request.mockClear()
@@ -47,10 +34,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function renderStrip() {
+function renderFooter() {
   return render(
     <QueryClientProvider client={testQueryClient()}>
-      <PortalStrip />
+      <PortalFooter />
     </QueryClientProvider>,
   )
 }
@@ -69,7 +56,7 @@ async function renderUploader() {
           request={async () => Response.json({ longSlug: 'l', shortSlug: 's' })}
         />
       </WebRTCProvider>
-      <PortalStrip />
+      <PortalFooter />
     </QueryClientProvider>,
   )
   await screen.findByLabelText('Enlace')
@@ -96,39 +83,27 @@ async function renderUploader() {
   return connect
 }
 
-it('links the other tools in a new tab and shows the uses', async () => {
-  renderStrip()
-  const link = await screen.findByRole('link', { name: 'RayPass' })
-  expect(link).toHaveAttribute('href', tool.url)
+it('links to the portal in a new tab and shows the uses', async () => {
+  renderFooter()
+  const link = screen.getByRole('link', { name: /^RayApps/ })
+  expect(link).toHaveAttribute('href', `${portal}/`)
   expect(link).toHaveAttribute('target', '_blank')
   expect(await screen.findByText('Usada 1.233 veces')).toBeInTheDocument()
 })
 
 it('uses the singular for one use', async () => {
   total = 1
-  renderStrip()
+  renderFooter()
   expect(await screen.findByText('Usada 1 vez')).toBeInTheDocument()
 })
 
-it('drops itself and every entry it does not trust', async () => {
-  catalog = [
-    { ...tool, id: 'raysend' },
-    { ...tool, brand: 'into' },
-    { ...tool, url: 'javascript:alert(1)' },
-    { ...tool, url: 'https://meconecto.net.malo.example' },
-    { ...tool, icon: 'https://malo.example/icono.svg' },
-    null,
-    tool,
-  ]
-  expect(await loadTools()).toEqual([tool])
-})
-
-it('shows nothing when the portal fails', async () => {
+it('keeps the link and hides the uses when the portal fails', async () => {
   status = 503
-  const { container } = renderStrip()
+  renderFooter()
   await act(async () => {})
-  expect(request).toHaveBeenCalledTimes(2)
-  expect(container.firstChild).toBeEmptyDOMElement()
+  expect(request).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole('link', { name: /^RayApps/ })).toBeInTheDocument()
+  expect(screen.queryByText(/Usada/)).not.toBeInTheDocument()
 })
 
 it('counts a delivery once, however many people download it', async () => {

@@ -10,7 +10,7 @@ import { useUploaderConnections } from '../hooks/useUploaderConnections'
 import { CopyableInput } from './CopyableInput'
 import { ConnectionListItem } from './ConnectionListItem'
 import { ErrorMessage } from './ErrorMessage'
-import { useReportUse } from '../hooks/usePortal'
+import { useReportUse } from '../hooks/useUses'
 import { setTransferProgress } from '../hooks/useTransferProgress'
 
 const QR_CODE_SIZE = 104

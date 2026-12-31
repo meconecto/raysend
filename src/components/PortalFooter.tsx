@@ -8,7 +8,7 @@ export default function PortalFooter(): JSX.Element {
   return (
     <div className="px-4 pt-6 text-center text-sm text-stone-400">
       <a
-        href="https://apps.meconecto.net/"
+        href="https://rayapps.meconecto.net/"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="RayApps, ver todas las herramientas"

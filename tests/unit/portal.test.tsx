@@ -12,7 +12,7 @@ import {
   TestPeer,
 } from '../support/providers'
 
-const portal = 'https://apps.meconecto.net'
+const portal = 'https://rayapps.meconecto.net'
 let total: number
 let status: number
 const request = vi.fn(async (_url: string, init: RequestInit) => {

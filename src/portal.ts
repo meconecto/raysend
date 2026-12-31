@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// El contador de usos vive en apps.meconecto.net. Si el portal falla, todo
+// El contador de usos vive en rayapps.meconecto.net. Si el portal falla, todo
 // sigue igual.
 const TOOL_ID = 'raysend'
 

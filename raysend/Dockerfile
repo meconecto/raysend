@@ -11,7 +11,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 # De ahi sale el contador de usos.
-ARG VITE_PORTAL_URL=https://apps.meconecto.net
+ARG VITE_PORTAL_URL=https://rayapps.meconecto.net
 ENV VITE_PORTAL_URL=$VITE_PORTAL_URL
 RUN pnpm build
 

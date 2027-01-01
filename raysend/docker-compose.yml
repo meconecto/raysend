@@ -41,7 +41,7 @@ services:
       - --realm=raysend.meconecto.net
       - --listening-ip=10.213.47.10
       - --relay-ip=10.213.47.10
-      - --external-ip=189.11.181.119/10.213.47.10
+      - --external-ip=179.199.147.15/10.213.47.10
       - --min-port=61000
       - --max-port=61100
       - --no-tls

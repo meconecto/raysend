@@ -19,3 +19,5 @@ Cada lunes `.github/workflows/raysend-actualizar.yml` revisa si FilePizza tiene 
 ## Despliegue
 
 Dokploy usa `raysend/docker-compose.yml` y necesita la variable `TURN_SECRET`.
+
+Corre en el servidor `meconecto`. Los navegadores necesitan llegar a los puertos 3478 (TCP y UDP) y 61000 a 61100 (UDP). Si cambia la IP pública del servidor, hay que actualizar `--external-ip` en ese archivo.

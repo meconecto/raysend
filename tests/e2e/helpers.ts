@@ -31,9 +31,7 @@ export async function uploadFile(
 ): Promise<void> {
   // Navigate to home page
   await page.goto('http://localhost:3000/')
-  await expect(
-    page.getByText('De tu pantalla a la suya, sin escalas'),
-  ).toBeVisible()
+  await expect(page.getByText('De tu pantalla a la suya')).toBeVisible()
 
   // Wait for drop zone button to be ready
   await expect(page.locator('#drop-zone-button')).toBeVisible()

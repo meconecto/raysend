@@ -23,7 +23,7 @@ describe('router and root document', () => {
       links: unknown[]
     }
     expect(head.meta).toContainEqual({
-      title: 'RaySend: enviá archivos directo',
+      title: 'RaySend: enviá archivos cifrados',
     })
     expect(head.links).toContainEqual({
       rel: 'icon',

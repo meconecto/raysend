@@ -10,9 +10,9 @@ import PortalFooter from '../components/PortalFooter'
 import stylesHref from '../styles.css?url'
 import FilePizzaQueryClientProvider from '../components/QueryClientProvider'
 
-const title = 'RaySend: enviá archivos directo'
+const title = 'RaySend: enviá archivos cifrados'
 const description =
-  'De tu pantalla a la suya, sin escalas. Los archivos no se guardan en ningún servidor.'
+  'De tu pantalla a la suya. Los archivos viajan cifrados y no se guardan en ningún servidor.'
 
 export const Route = createRootRoute({
   head: () => ({

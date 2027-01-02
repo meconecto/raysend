@@ -1,0 +1,9 @@
+{
+  "name": "raysend-conexion",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "peer": "1.0.2",
+    "ws": "8.23.4"
+  }
+}

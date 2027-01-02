@@ -8,6 +8,7 @@ Fork de [FilePizza](https://github.com/kern/filepizza) con la marca RaySend y en
 - **Logo:** `src/components/Logo.tsx`, `Spinner.tsx` (el avión que avanza con la transferencia) y `Wordmark.tsx`. El ícono y la vista previa están en `public/`.
 - **Textos:** en español, dentro de cada componente. Las pruebas buscan esos mismos textos.
 - **Pie:** `src/components/PortalFooter.tsx` muestra el logo de RayApps, que lleva a [rayapps.meconecto.net](https://rayapps.meconecto.net), y el contador de usos, que `src/portal.ts` y `src/hooks/useUses.ts` le piden al portal. Un envío suma un uso cuando llega completo por primera vez; el aviso no dice nada del archivo ni de las personas. La dirección se define al compilar con `VITE_PORTAL_URL`; vacía, no se pide nada.
+- **Conexión entre navegadores:** `raysend/conexion` reemplaza a `0.peerjs.com`, el servicio público que usa el original. Presenta a los dos navegadores en `/conexion/`, sin guardar nada. Los archivos no pasan por ahí: van directo o, si la red no lo permite, cifrados por coturn. Sus versiones están en `raysend/conexion/package.json` y se actualizan a mano.
 - Solo modo oscuro y un solo enlace, el corto.
 
 La lógica de transferencia (`src/protocol`, `src/channel.ts`, `src/routes/api.*`) no se modifica.

@@ -15,10 +15,34 @@ services:
       TURN_REALM: raysend.meconecto.net
       TURN_SECRET: ${TURN_SECRET:?}
       STUN_SERVER: stun:raysend.meconecto.net:3478
+      # Sin esto se usa 0.peerjs.com, un servicio ajeno que ve las IP.
+      PEERJS_HOST: raysend.meconecto.net
+      PEERJS_PATH: /conexion/
       RATE_LIMIT_ENABLED: 'true'
       # Un solo proxy delante: Traefik
       RATE_LIMIT_PROXY_HOPS: '1'
     mem_limit: 512m
+
+  # Presenta a los dos navegadores. Los archivos no pasan por aca. La ruta va en
+  # estas etiquetas y no en Dokploy, asi se publica junto con lo que la usa.
+  conexion:
+    build: ./conexion
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.raysend-conexion.rule=Host(`raysend.meconecto.net`) && PathPrefix(`/conexion/`)
+      - traefik.http.routers.raysend-conexion.entrypoints=websecure
+      - traefik.http.routers.raysend-conexion.tls.certresolver=letsencrypt
+      - traefik.http.routers.raysend-conexion.middlewares=raysend-conexion
+      - traefik.http.services.raysend-conexion.loadbalancer.server.port=9000
+      # Cada pantalla hace dos pedidos al conectarse. El tope es por IP.
+      - traefik.http.middlewares.raysend-conexion.ratelimit.average=120
+      - traefik.http.middlewares.raysend-conexion.ratelimit.period=1m
+      - traefik.http.middlewares.raysend-conexion.ratelimit.burst=60
+    mem_limit: 128m
 
   # Relay para cuando los dos navegadores no pueden conectarse directo.
   # Los puertos publicados por Docker no pasan por ufw.
@@ -71,6 +95,9 @@ services:
     mem_limit: 256m
 
 networks:
+  # La crea Dokploy. Por ahi llega Traefik.
+  dokploy-network:
+    external: true
   turn:
     driver: bridge
     ipam:
